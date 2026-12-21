@@ -1,0 +1,23 @@
+name: Suggest a feature
+description: Suggest a change to Living World.
+title: "[Feature] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What would this improve?
+    validations:
+      required: true
+  - type: textarea
+    id: change
+    attributes:
+      label: How should it work?
+      description: Include a way to test the change.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Screenshots or examples
+      description: Remove private information before attaching images.
