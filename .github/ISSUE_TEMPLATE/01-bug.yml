@@ -1,0 +1,63 @@
+name: Report a bug
+description: Record one problem in Living World and attach screenshots.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: input
+    id: build
+    attributes:
+      label: Game version
+      placeholder: V10.10
+    validations:
+      required: true
+  - type: dropdown
+    id: category
+    attributes:
+      label: Category
+      options: [Combat, NPCs, Living World, Shops, Grand Exchange, Banking, Items, Skilling, Summoning, Quests, Minigames, Maps, Movement, Graphics, Interface, Performance, Saving, Other]
+    validations:
+      required: true
+  - type: dropdown
+    id: severity
+    attributes:
+      label: Severity
+      options: ["Critical - crash or save loss", "High - blocked progress or duplication", "Medium - workaround available", "Low - inconvenience", "Cosmetic - visual only"]
+    validations:
+      required: true
+  - type: input
+    id: location
+    attributes:
+      label: Location or menu
+      description: Include coordinates from ::loc if available.
+  - type: dropdown
+    id: frequency
+    attributes:
+      label: Frequency
+      options: [Every time, Sometimes, Once, Unknown]
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Include the starting conditions and what you clicked or typed.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual result
+      description: Include any error text and workaround.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Screenshots and notes
+      description: Paste or attach cropped screenshots here. Remove private details first.
