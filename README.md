@@ -16,7 +16,7 @@ Public tracker for Living World gameplay, launcher, installer and client feedbac
 
 ## Report from the game
 
-The Living World 0.2.5 launcher includes a Report Bug control on the welcome screen and in the single-player chat bar.
+Living World includes a Report Bug control on the welcome screen and in the single-player chat bar.
 
 1. Select Report Bug and optionally enable Game screenshot or Diagnostic log. Inspect the preview.
 2. Open the GitHub form and sign in. Record the actual game version and launcher version.
@@ -29,8 +29,8 @@ For manual reports, use the bug form above. Record the affected location or menu
 
 ## Testing builds
 
-- The [main Releases page](https://github.com/hocusyourpocus/2009Scape-Living-World/releases) is the home for Stable packages once published.
-- This repository can also host eligible signed Testing prereleases. Do not treat a ZIP in the old [patch archive](patches/README.md) as a current installer or signed update.
+- Download the Windows installer from the [latest stable release](https://github.com/hocusyourpocus/2009Scape-Living-World/releases/latest). It includes the earlier fixes, so you only need the EXE.
+- This repository can also host eligible signed Testing prereleases.
 - Back up your world and test preview builds in a separate copy.
 - Keep discussion on the original issue. For a fix, reference its build and use the existing `[Retest]` title convention. Close it only after a passing retest. If it fails, report the latest result on the issue.
 
