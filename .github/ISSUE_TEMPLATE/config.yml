@@ -1,1 +1,8 @@
 blank_issues_enabled: false
+contact_links:
+  - name: Living World downloads and release notes
+    url: https://github.com/hocusyourpocus/2009Scape-Living-World/releases
+    about: Find published stable builds when they become available.
+  - name: Installation and update help
+    url: https://github.com/hocusyourpocus/2009Scape-Living-World/blob/main/docs/INSTALLATION.md
+    about: Read installation, update and troubleshooting instructions.

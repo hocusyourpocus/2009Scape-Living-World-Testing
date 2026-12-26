@@ -1,0 +1,21 @@
+# Never commit private testing data or secrets
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.pfx
+*.p12
+credentials.json
+secrets.json
+/game/
+/data/
+/worlds/
+/backups/
+/logs/
+/bug-reports/
+launcher.json
+*.log
+*.tmp
+.DS_Store
+Thumbs.db

@@ -3,6 +3,11 @@ description: Suggest a change to Living World.
 title: "[Feature] "
 labels: ["enhancement"]
 body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options: [Gameplay, Bots and economy, Quests, Minigames, Client and graphics, Launcher and settings, Installation and updates, Other]
   - type: textarea
     id: problem
     attributes:
@@ -20,4 +25,4 @@ body:
     id: evidence
     attributes:
       label: Screenshots or examples
-      description: Remove private information before attaching images.
+      description: Optional. Attachments are public. Remove private information before sharing.

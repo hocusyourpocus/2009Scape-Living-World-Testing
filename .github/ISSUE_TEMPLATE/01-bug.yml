@@ -1,20 +1,31 @@
 name: Report a bug
-description: Record one problem in Living World and attach screenshots.
+description: Report one gameplay, client, launcher or installation problem.
 title: "[Bug] "
 labels: ["bug"]
 body:
+  - type: markdown
+    attributes:
+      value: |
+        Search existing issues first. Reports and attachments in this repository are public. Review screenshots and diagnostic files before attaching them. Do not include private chat, passwords, personal information, full saves or raw logs.
   - type: input
     id: build
     attributes:
       label: Game version
-      placeholder: V10.10
+      description: Enter the exact installed game or server build. Use Unknown if the version cannot be determined.
+      placeholder: e.g. V12.x
     validations:
       required: true
+  - type: input
+    id: launcher
+    attributes:
+      label: Launcher version
+      description: Enter the version shown in the launcher title, or specify the launcher you used.
+      placeholder: e.g. 0.2.5
   - type: dropdown
     id: category
     attributes:
       label: Category
-      options: [Combat, NPCs, Living World, Shops, Grand Exchange, Banking, Items, Skilling, Summoning, Quests, Minigames, Maps, Movement, Graphics, Interface, Performance, Saving, Other]
+      options: [Combat, NPCs, Living World, Shops, Grand Exchange, Banking, Items, Skilling, Summoning, Quests, Minigames, Maps, Movement, Graphics, Interface, Performance, Saving, Launcher, Installation, Updates, Bug reporting, Other]
     validations:
       required: true
   - type: dropdown
@@ -28,7 +39,7 @@ body:
     id: location
     attributes:
       label: Location or menu
-      description: Include coordinates from ::loc if available.
+      description: Include coordinates from ::loc if available or name the affected launcher menu.
   - type: dropdown
     id: frequency
     attributes:
@@ -53,11 +64,11 @@ body:
     id: actual
     attributes:
       label: Actual result
-      description: Include any error text and workaround.
+      description: Include any error text and workaround. Remove private information.
     validations:
       required: true
   - type: textarea
     id: evidence
     attributes:
       label: Screenshots and notes
-      description: Paste or attach cropped screenshots here. Remove private details first.
+      description: Attach reviewed game.png or diagnostics.txt from the launcher report folder, or add a cropped screenshot. Optional. Attachments are public upon upload.
