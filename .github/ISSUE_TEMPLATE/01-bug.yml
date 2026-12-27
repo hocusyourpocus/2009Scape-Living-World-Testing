@@ -12,7 +12,7 @@ body:
     attributes:
       label: Game version
       description: Enter the exact installed game or server build. Use Unknown if the version cannot be determined.
-      placeholder: e.g. V12.x
+      placeholder: e.g. V12.9 / Client V4 R3 / Stable or Testing 2
     validations:
       required: true
   - type: input
@@ -20,12 +20,12 @@ body:
     attributes:
       label: Launcher version
       description: Enter the version shown in the launcher title, or specify the launcher you used.
-      placeholder: e.g. 0.2.5
+      placeholder: e.g. 0.2.9
   - type: dropdown
     id: category
     attributes:
       label: Category
-      options: [Combat, NPCs, Living World, Shops, Grand Exchange, Banking, Items, Skilling, Summoning, Quests, Minigames, Maps, Movement, Graphics, Interface, Performance, Saving, Launcher, Installation, Updates, Bug reporting, Other]
+      options: [Combat, NPCs, Living World, Cognitive Bots, Shops, Grand Exchange, Banking, Items, Skilling, Summoning, Quests, Minigames, Maps, Movement, Graphics, Interface, Performance, Saving, Launcher, Installation, Updates, Bug reporting, Other]
     validations:
       required: true
   - type: dropdown
