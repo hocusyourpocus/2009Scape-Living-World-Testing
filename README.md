@@ -8,7 +8,7 @@ Public tracker for Living World gameplay, launcher, installer and client feedbac
 
 [Stable Windows installer](https://github.com/hocusyourpocus/2009Scape-Living-World/releases/download/lw-0.2.9-game-12.9/Living-World-Setup-0.2.9-x64.exe) · [Testing 2 release](https://github.com/hocusyourpocus/2009Scape-Living-World-Testing/releases/tag/lw-12.9-v4-r3-testing-2) · [Complete command guide](https://github.com/hocusyourpocus/2009Scape-Living-World/blob/main/docs/COMMANDS.md)
 
-For everyday play use Stable. To test updates, close the game, back up the original and choose **Updates → Clone for Testing**. Save the Testing channel and select the copy. Testing 1 can move to Testing 2. A stock V12.8 Testing copy can install both steps. A new V12.9 clone from Launcher 0.2.9 already has these files.
+For everyday play use Stable. To test updates, close the game, back up the original and open **Updates**. Choose the **Testing** channel and save the setting. Choose **Clone for Testing** and select the copy. Testing 1 can move to Testing 2. A stock V12.8 Testing copy can install both steps. A new V12.9 clone from Launcher 0.2.9 already has these files.
 
 Report the game and launcher versions, channel, location, expected and observed results. High-priority checks include 100% and 150% Windows scaling, physical 720p fullscreen, dungeon exits and long bot journeys. For performance reports include the active count and target shown by `::worldbots`.
 
