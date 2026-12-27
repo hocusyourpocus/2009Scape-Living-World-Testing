@@ -1,0 +1,128 @@
+name: Living World V12.9 Testing
+on:
+  push:
+    branches: ['release/lw-0.2.9-game-12.9']
+permissions: {}
+concurrency: living-world-v129-release
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    permissions:
+      contents: write
+    steps:
+      - name: Rebuild pinned files, verify all assets and publish from a draft
+        shell: python
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          from pathlib import Path
+          import json, os, base64, hashlib, subprocess, shutil, zipfile, io, time, sys, re
+          repo = os.environ['GITHUB_REPOSITORY']
+          origin = "hocusyourpocus/2009Scape-Living-World"
+          prev = "lw-0.2.8-r2-game-12.8"
+          release = Path("release")
+          release.mkdir()
+          def sha(data):return hashlib.sha256(data).hexdigest()
+          def asset(url, out, h):
+              print('Fetch',out,flush=True)
+              subprocess.run(['curl','--retry','3','-fsSL',url,'-o',str(out)],check=True,env={k:v for k,v in os.environ.items() if k!='GH_TOKEN'})
+              assert sha(Path(out).read_bytes())==h,str(out)
+          def prior(name,out,h):
+              asset("https://github.com/"+origin+"/releases/download/"+prev+"/"+name,out,h)
+          def parts(shas):
+              ans=bytearray()
+              for s in shas:
+                  for trial in range(3):
+                      try:
+                          b=subprocess.check_output(['gh','api','repos/'+repo+'/git/blobs/'+s,'-H','Accept: application/vnd.github.raw+json'])
+                          assert hashlib.sha1(b'blob '+str(len(b)).encode()+b'\0'+b).hexdigest()==s
+                          ans.extend(b)
+                          break
+                      except Exception:
+                          if trial==2:raise
+                          time.sleep(2)
+              return bytes(ans)
+          def verify(name):
+              subprocess.run(['openssl','dgst','-sha256','-verify','key.pem','-signature',str(release/(name+'.sig')),str(release/(name+'.json'))],check=True)
+              m=json.loads((release/(name+'.json')).read_bytes())
+              assert m['repository']==repo and m.get('tag',tag)==tag
+              p=release/m['asset']
+              assert sha(p.read_bytes())==m['sha256'] and m.get('size',p.stat().st_size)==p.stat().st_size
+          def publish(test):
+              sums=release/'SHA256SUMS.txt'
+              sums.write_text(''.join(sha(f.read_bytes())+'  '+f.name+'\n' for f in sorted(release.iterdir())))
+              expected={f.name:'sha256:'+sha(f.read_bytes()) for f in release.iterdir()}
+              print(sums.read_text(),flush=True)
+              gh=['gh','release']
+              env=['-R',repo]
+              subprocess.run(gh+['create',tag,'--draft','--target',os.environ['GITHUB_SHA'],'--title',title,'--notes-file','notes.md']+env+(['--prerelease'] if test else []),check=True)
+              subprocess.run(gh+['upload',tag]+[str(n) for n in sorted(release.iterdir())]+env,check=True)
+              def info():
+                  d=next(r for r in json.loads(subprocess.check_output(['gh','api','repos/'+repo+'/releases?per_page=30'])) if r['tag_name']==tag)
+                  d.update(isDraft=d['draft'],isPrerelease=d['prerelease'],tagName=d['tag_name'])
+                  return d
+              def confirm(d):
+                  assert d['tagName']==tag and d['isPrerelease']==test
+                  actual={f['name']:f['digest'] for f in d['assets']}
+                  assert actual==expected,actual
+              d=info()
+              assert d['isDraft']
+              confirm(d)
+              subprocess.run(gh+['edit',tag,'--draft=false']+env+([] if test else ['--latest']),check=True)
+              d=info()
+              assert not d['isDraft']
+              confirm(d)
+              print('Published',tag,len(expected),'verified assets')
+          from pathlib import Path
+          from zipfile import ZipFile
+          import struct,hashlib,zlib,io,lzma
+          def digest(data):return hashlib.sha256(data).hexdigest()
+          def encode(before,after,level):
+           r=bytearray()
+           with ZipFile(io.BytesIO(before)) as a,ZipFile(io.BytesIO(after)) as b:
+            pos=0
+            for i in b.infolist():
+             offset=i.header_offset+30+sum(struct.unpack_from('<HH',after,i.header_offset+26))
+             n=i.filename
+             if n not in a.NameToInfo or a.getinfo(n).CRC!=i.CRC:continue
+             if i.compress_size<10:continue
+             raw=a.read(n)
+             v=raw if i.compress_type==0 else zlib.compress(raw,level,wbits=-15)
+             if after[offset:offset+i.compress_size]!=v:continue
+             nm=n.encode()
+             r.extend(struct.pack('<IHB',offset-pos,len(nm),level if i.compress_type else 0))
+             r.extend(after[pos:offset]);r.extend(nm)
+             pos=offset+len(v)
+            r.extend(struct.pack('<IHB',len(after)-pos,0,0));r.extend(after[pos:])
+           return lzma.compress(r,preset=6)
+          def restore(before,delta):
+           b=bytearray()
+           with ZipFile(io.BytesIO(before)) as z,lzma.LZMAFile(io.BytesIO(delta)) as f:
+            while True:
+             sz,l,lv=struct.unpack('<IHB',f.read(7))
+             b.extend(f.read(sz))
+             if l==0:break
+             raw=z.read(f.read(l).decode())
+             b.extend(zlib.compress(raw,lv,wbits=-15) if lv else raw)
+           return bytes(b)
+          
+          tag='lw-12.9-v4-r3-testing-2'
+          title='Living World V12.9 · Client V4 R3 and Cognitive Bots 1.6 · Testing 2'
+          Path("notes.md").write_text("## Client V4 R3 and Cognitive Bots 1.6\n\nThis update is for **Testing** copies. Stop the game, keep a backup, and select **Updates → Update selected** for your Testing world. The signed chain goes from V12.8 through Testing 1 to Testing 2. No manual patch order is needed. This release updates the client and server together. It does not distribute personal worlds.\n\nIn a private world, enable **enable bots** and **i want to cheat** in World Settings and save. The latter enables administrator commands. Start the game and enter `::worldbots 50`, then `::worldbots` to check the target. Population changes gradually and respects the world cap.\n\nCheck scaling, bank searches, the XP tracker and Taverley travel. Some long bot journeys fail and high populations can slow the server. The remaining DPI, 720p fullscreen and wider dungeon checks are open. See [the tracker](https://github.com/hocusyourpocus/2009Scape-Living-World-Testing/issues) to report problems. For ordinary play, use the [latest Stable installer](https://github.com/hocusyourpocus/2009Scape-Living-World/releases/latest).\n\nRoll back in Updates to return to earlier progress. Recover later progress separately in Backups.")
+          assert repo==origin+'-Testing'
+          Path('key.pem').write_text("-----BEGIN PUBLIC KEY-----\nMIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAqUjEF6xup/CEh0ZpHuDO\nAglrAXS0mdCB1uki+QFxuf336zIQtSh4X1WHIocK1czmus8f5TJGwwqT2YH4GACl\nUD4jgbMcrWT19T1+/TrbBaQu9SGgjl/TPpHEiV2pyqZhcOStQZz9BUQ1tJgixDAr\npd/mEpf8MBpQ3+edGVy2pimmyT7Vzic9bnOBcGfOGmDzIM0DyOOkI5e00gTTeaqw\nrvamZNvZlTopLttQT99BSVgE+N2FYVGCh9Gs39MJw1lPzYdk/nZlOGbRD5EcWv8L\nnqvlwle2lLwREUeJG2wjhsDXbuQDu6Pz3Ifq13xntNrHpmVGwtx8lTVD3T5YqIzF\nb/YuwD6aWtFfmk9jSurSQmOCa6Kwr8Df9t/bbGfgaIh+y6Wt8mHtjlSG1qw8+u1Y\nLaeHWxkxG6VnoVFqKm4ZdiKvvSMiDAQMQV5bKMiWx7EXwnIr0B8Z6Gfj/u9X5PIH\n0YYR9XcUdVNaWQMkZASCkmer+8oDgFtHYi6C9m2QAnhRAgMBAAE=\n-----END PUBLIC KEY-----\n")
+          (release/'manifest.json').write_bytes("{\"schema\":2,\"kind\":\"living-world-game\",\"channel\":\"Testing\",\"repository\":\"hocusyourpocus/2009Scape-Living-World-Testing\",\"sequence\":2,\"from\":1,\"tag\":\"lw-12.9-v4-r3-testing-2\",\"version\":\"12.9\",\"notes\":\"Client V4 R3 and Cognitive Bots 1.6 install together. Includes XP and skill goals, interface scaling, bank and chat improvements, the money pouch, Taverley mapping and resident travel fixes. Only the client and server JARs change. Back up first. Large bot populations can slow the server. See the release notes for limitations.\",\"asset\":\"payload.zip\",\"sha256\":\"9d46ddf8b579e247ff727fd71e891854f91419f470c5103b8e17c12de838c4cf\",\"saveFormat\":1,\"migration\":\"none\",\"requires\":{\"client.jar\":\"5ab31e770e65e22776ba5329398737a69e754d0fab5a220c30f1d9533d1930e7\",\"server.jar\":\"de4bc22635a178c48c0bc107164f4eee7bd5839be30ee08a045eaf6df66364f9\"},\"files\":[{\"path\":\"client.jar\",\"old\":\"5ab31e770e65e22776ba5329398737a69e754d0fab5a220c30f1d9533d1930e7\",\"new\":\"a5cd7ebcee69014d45a0ce272560da76a6015c856bef09cad04c033402bcba62\"},{\"path\":\"server.jar\",\"old\":\"de4bc22635a178c48c0bc107164f4eee7bd5839be30ee08a045eaf6df66364f9\",\"new\":\"81281c4ee3d149d6d5dbb30e9e0594f91c882a556af7aa49668ee1b137e8ef4a\"}]}".encode())
+          (release/'manifest.sig').write_bytes(base64.b64decode('erD1GAONhr/Df/AaebZ96YLwuT4VhhbCU9+urK7TGQKfNaew0S/GHwX/sFBjQa2/n56adSgJWKRHaCkfwEBOnF1maULb47RkOcBsRjPwjVe6zS2/buh6bRxS9D5spOOswUGOrc54jQhZ3BuDnEoz4++XcVZ0SwyVrS102zcMRg7I0aKDAwkppDopB47+L4fm+OGwHKD6/3DP0MoG72drdcPoA/z5ZOLpBa33ubbbh0DKXROXB50t7dXWMUEpC4g7lN20FnFX04ncJ+XB+Q18fo94mWZCqYAs0ruoqQ0H+dXiVPOPEgWUo6CB6JQxDcyB1lcomKXkUru6DEkeAgltjlCoyqxjPxD6Xg36yPNq8VlZ2pybWZXvdvzoU8bsp3bIC33vUrHFQjsq6DRwZ1j9g2o2MdtqsmRwXuIf/kxSa93KPBBW8fKorpL6ieQEf3L+U+TB+eNEc2hKkcaqoeOQvk7yfBMZkQSfQvDE9LbmIU1US6670RYa2JSfxfgL3CtV'))
+          prior("game.zip","before.zip","a3052b28c8e89906ae13c9153f39c3f00c71af1e24d6671f741180876a68b777")
+          blocks={"client.jar":["10bd256400ebca01cb6cdb295b6bc1a483de6329","34c7d64d6e05ea7f62ae0c53083a2c56f0830923"],"server.jar":["a50c0823250d1f43651430e9510ac11db96111e3","56e9a58809dba2fae3540c458d24d4367694846d","d94ae4d87704fc3225a5c25b30eb02e7da0bbb11","1cda6fc129fee497a80efd2d5624e99a57955c2b","3f958db4e3622111f1aee547b58edf9e7fb21864","37ed14aa42326442cc9ca4c1e7550775e9df7212","782fc89557fd3c3bfd439a097d26aa3012302138"]}
+          with ZipFile("before.zip") as a,ZipFile(release/'payload.zip','w') as b:
+              for name in blocks:
+                  i=zipfile.ZipInfo(name,(2026,12,27,12,0,0))
+                  i.create_system=0
+                  jar=restore(a.read(name),parts(blocks[name]))
+                  assert sha(jar)==next(r["new"] for r in json.loads((release/'manifest.json').read_bytes())["files"] if r['path']==name)
+                  b.writestr(i,jar)
+                  print("Verified",name,sha(jar),flush=True)
+          verify("manifest")
+          publish(True)
