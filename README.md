@@ -47,7 +47,7 @@ For manual reports, use the bug form above. Record the affected location or menu
 
 ## Testing builds
 
-- Download the Windows installer from the [latest stable release](https://github.com/hocusyourpocus/2009Scape-Living-World/releases/latest). It includes the earlier fixes, so you only need the EXE.
+- Download the Windows installer from the [latest stable release](https://github.com/hocusyourpocus/2009Scape-Living-World/releases/latest). You only need the EXE.
 - This repository can also host eligible signed Testing prereleases.
 - Back up your world and test preview builds in a separate copy.
 - Keep discussion on the original issue. For a fix, reference its build and use the existing `[Retest]` title convention. Close it only after a passing retest. If it fails, report the latest result on the issue.
