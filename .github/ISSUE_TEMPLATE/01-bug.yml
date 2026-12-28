@@ -12,7 +12,7 @@ body:
     attributes:
       label: Game version
       description: Enter the exact installed game or server build. Use Unknown if the version cannot be determined.
-      placeholder: e.g. V12.9 / Client V4 R3 / Stable or Testing 2
+      placeholder: e.g. 12.12 / Stable
     validations:
       required: true
   - type: input
@@ -20,7 +20,7 @@ body:
     attributes:
       label: Launcher version
       description: Enter the version shown in the launcher title, or specify the launcher you used.
-      placeholder: e.g. 0.2.9
+      placeholder: e.g. 0.2.10
   - type: dropdown
     id: category
     attributes:
