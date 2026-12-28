@@ -4,13 +4,20 @@ Public tracker for Living World gameplay, launcher, installer and client feedbac
 
 [**Report a bug**](https://github.com/hocusyourpocus/2009Scape-Living-World-Testing/issues/new?template=01-bug.yml) · [**Suggest a feature**](https://github.com/hocusyourpocus/2009Scape-Living-World-Testing/issues/new?template=02-feature.yml) · [All reports](https://github.com/hocusyourpocus/2009Scape-Living-World-Testing/issues) · [Main project and downloads](https://github.com/hocusyourpocus/2009Scape-Living-World)
 
-## V12.9 · Client V4 R3 and Cognitive Bots 1.6
+## Current build: 12.12 · Launcher 0.2.10 · Cognitive Bots 1.8
 
-[Stable Windows installer](https://github.com/hocusyourpocus/2009Scape-Living-World/releases/download/lw-0.2.9-game-12.9/Living-World-Setup-0.2.9-x64.exe) · [Testing 2 release](https://github.com/hocusyourpocus/2009Scape-Living-World-Testing/releases/tag/lw-12.9-v4-r3-testing-2) · [Complete command guide](https://github.com/hocusyourpocus/2009Scape-Living-World/blob/main/docs/COMMANDS.md)
+[Windows installer](https://github.com/hocusyourpocus/2009Scape-Living-World/releases/download/lw-game-12.10/Living-World-Setup-0.2.10-x64.exe) · [12.12 release notes](https://github.com/hocusyourpocus/2009Scape-Living-World/releases/tag/lw-game-12.12) · [Complete command guide](https://github.com/hocusyourpocus/2009Scape-Living-World/blob/main/docs/COMMANDS.md)
 
-For everyday play use Stable. To test updates, close the game, back up the original and open **Updates**. Choose the **Testing** channel and save the setting. Choose **Clone for Testing** and select the copy. Testing 1 can move to Testing 2. A stock V12.8 Testing copy can install both steps. A new V12.9 clone from Launcher 0.2.9 already has these files.
+The installer comes from the 12.10 release. It downloads the game on first use, then offers the 12.12 update. If you play 12.11, please update. It can lose character progress after a quick logout on Windows.
 
-Report the game and launcher versions, channel, location, expected and observed results. High-priority checks include 100% and 150% Windows scaling, physical 720p fullscreen, dungeon exits and long bot journeys. For performance reports include the active count and target shown by `::worldbots`.
+There is no Testing build newer than Stable right now, so please test on 12.12 Stable. [Testing 2](https://github.com/hocusyourpocus/2009Scape-Living-World-Testing/releases/tag/lw-12.9-v4-r3-testing-2) is V12.9 and stays available for older Testing copies. When a new Testing build appears, close the game, back up, save the **Testing** channel in **Updates** and use **Clone for Testing**.
+
+Report the game and launcher versions, channel, location, expected and observed results. These need testing by people most:
+
+- The 25 quests added in 12.10 and 12.11. They passed automatic play-throughs only.
+- Whole-dungeon maps, including the Surface button.
+- Pauses and loading time in large worlds. Include the active count and target shown by `::worldbots`.
+- 100% and 150% Windows scaling, physical 720p fullscreen and long bot journeys.
 
 ## Set the world bot count
 
@@ -20,7 +27,7 @@ Report the game and launcher versions, channel, location, expected and observed 
 
 The command accepts 0–1800. The launcher cap accepts 0–500. The lower limit applies. Minigame participants count toward the same population. Schedules affect arrivals, and lowering the target lets current sessions finish. Use `::worldbots 0` to stop new arrivals. You can turn **i want to cheat** back off after the change saves.
 
-[Command list with syntax and permissions](https://github.com/hocusyourpocus/2009Scape-Living-World/blob/main/docs/COMMANDS.md) · [Public Windows upgrade check](https://github.com/hocusyourpocus/2009Scape-Living-World-Testing/actions/runs/52147135151)
+[Command list with syntax and permissions](https://github.com/hocusyourpocus/2009Scape-Living-World/blob/main/docs/COMMANDS.md)
 
 ## Testing dashboard
 
@@ -47,7 +54,7 @@ For manual reports, use the bug form above. Record the affected location or menu
 
 ## Testing builds
 
-- Download the Windows installer from the [latest stable release](https://github.com/hocusyourpocus/2009Scape-Living-World/releases/latest). You only need the EXE.
+- Download the Windows installer from the [12.10 release](https://github.com/hocusyourpocus/2009Scape-Living-World/releases/tag/lw-game-12.10). Later game updates install through the launcher. You only need the EXE.
 - This repository can also host eligible signed Testing prereleases.
 - Back up your world and test preview builds in a separate copy.
 - Keep discussion on the original issue. For a fix, reference its build and use the existing `[Retest]` title convention. Close it only after a passing retest. If it fails, report the latest result on the issue.
